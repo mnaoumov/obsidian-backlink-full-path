@@ -51,6 +51,48 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
       }),
       this.settingEx({
         desc: createFragment((f) => {
+          f.appendText('Whether to add parent folders only where backlink names collide.');
+          f.createEl('br');
+          f.appendText('If enabled, each backlink starts at the ');
+          appendCodeBlock(f, 'Path depth');
+          f.appendText(' (');
+          appendCodeBlock(f, '0');
+          f.appendText(' or ');
+          appendCodeBlock(f, '1');
+          f.appendText(' - the file name alone), and backlinks whose names still collide get one more parent folder at a time until they differ: ');
+          appendCodeBlock(f, 'alpha/meeting.md');
+          f.appendText(' and ');
+          appendCodeBlock(f, 'beta/meeting.md');
+          f.appendText(' beside a plain ');
+          appendCodeBlock(f, 'topic.md');
+          f.appendText('.');
+        }),
+        name: 'Shortest unique path',
+        render: (setting) => {
+          setting.addToggle((toggle) => {
+            this.bind({ propertyName: 'shouldUseShortestUniquePath', valueComponent: toggle });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: createFragment((f) => {
+          f.appendText('Whether a backlink whose name is unique shows the name alone, ignoring ');
+          appendCodeBlock(f, 'Path depth');
+          f.appendText(' and the ellipsis.');
+          f.createEl('br');
+          f.appendText('Applies only when ');
+          appendCodeBlock(f, 'Shortest unique path');
+          f.appendText(' is enabled.');
+        }),
+        name: 'Show path for duplicates only',
+        render: (setting) => {
+          setting.addToggle((toggle) => {
+            this.bind({ propertyName: 'shouldShowPathForDuplicatesOnly', valueComponent: toggle });
+          });
+        }
+      }),
+      this.settingEx({
+        desc: createFragment((f) => {
           f.appendText('Whether to show ellipsis for skipped path parts (for exceeded path depth setting).');
           f.createEl('br');
           f.appendText('If enabled, replaces skipped path parts with ellipsis: ');

@@ -10,6 +10,7 @@ import type {
   TFile
 } from 'obsidian';
 
+import { noopAsync } from '@mnaoumov/typescript-lib/function';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import {
@@ -28,6 +29,7 @@ import { ResultDomAddResultPatchComponent } from './result-dom-add-result-patch-
 interface ResultDomPrototype {
   // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- Tests replace the prototype method to exercise different result shapes.
   addResult: (file: TFile, result: ResultDomResult, content: string, shouldShowTitle: boolean) => ResultDomItem;
+  readonly removeResult: (file: TFile) => void;
 }
 
 describe('ResultDomAddResultPatchComponent', () => {
@@ -53,18 +55,25 @@ describe('ResultDomAddResultPatchComponent', () => {
       settings
     });
     resultDomPrototype = {
-      addResult: vi.fn().mockImplementation(() => createOriginalItem(true))
+      addResult: vi.fn().mockImplementation(function addResultMock(this: ResultDom, file: TFile): ResultDomItem {
+        const item = createOriginalItem(true);
+        this.resultDomLookup.set(file, item);
+        return item;
+      }),
+      removeResult: vi.fn().mockImplementation(function removeResultMock(this: ResultDom, file: TFile): void {
+        this.resultDomLookup.delete(file);
+      })
     };
     resultDom = createResultDom(createDiv({ cls: 'backlink-pane' }));
   });
 
-  it('should register a single method patch on load', () => {
+  it('should patch addResult and removeResult on load', () => {
     const component = createComponent();
     const registerMethodPatchSpy = vi.spyOn(component, 'registerMethodPatch');
 
     component.load();
 
-    expect(registerMethodPatchSpy).toHaveBeenCalledTimes(1);
+    expect(registerMethodPatchSpy).toHaveBeenCalledTimes(2);
   });
 
   it('should leave the result untouched when there is no tree-item-inner', () => {
@@ -305,13 +314,125 @@ describe('ResultDomAddResultPatchComponent', () => {
     });
   });
 
+  describe('shortest unique path', () => {
+    beforeEach(() => {
+      settings.shouldUseShortestUniquePath = true;
+      settings.shouldShowEllipsisForSkippedPathParts = false;
+    });
+
+    it('should add parent folders only to colliding names once the list is complete', async () => {
+      const component = createComponent();
+      component.load();
+
+      const alpha = addResult(resultDom, 'Projects/Alpha/Meeting.md');
+      const beta = addResult(resultDom, 'Projects/Beta/Meeting.md');
+      const topic = addResult(resultDom, 'Shared topic.md');
+
+      expect(getItemParentPath(alpha)?.textContent).toBe('Projects/Alpha/');
+      await flushMicrotasks();
+
+      expect(getItemParentPath(alpha)?.textContent).toBe('Alpha/');
+      expect(getItemParentPath(beta)?.textContent).toBe('Beta/');
+      expect(getItemParentPath(topic)).toBeNull();
+    });
+
+    it('should show a unique name alone, with an ellipsis when enabled', async () => {
+      settings.shouldShowEllipsisForSkippedPathParts = true;
+      const component = createComponent();
+      component.load();
+
+      const item = addResult(resultDom, 'a/b/note.md');
+      await flushMicrotasks();
+
+      expect(getItemParentPath(item)?.textContent).toBe('.../');
+    });
+
+    it('should leave a unique name bare in the duplicates-only mode', async () => {
+      settings.shouldShowEllipsisForSkippedPathParts = true;
+      settings.shouldShowPathForDuplicatesOnly = true;
+      settings.pathDepth = 3;
+      const component = createComponent();
+      component.load();
+
+      const item = addResult(resultDom, 'a/b/note.md');
+      await flushMicrotasks();
+
+      expect(getItemParentPath(item)).toBeNull();
+    });
+
+    it('should shorten the label again when the colliding row is removed', async () => {
+      const component = createComponent();
+      component.load();
+
+      const alpha = addResult(resultDom, 'Alpha/Meeting.md');
+      addResult(resultDom, 'Beta/Meeting.md');
+      await flushMicrotasks();
+      expect(getItemParentPath(alpha)?.textContent).toBe('Alpha/');
+
+      const betaFile = [...resultDom.resultDomLookup.keys()].find((file) => file.path === 'Beta/Meeting.md');
+      resultDomPrototype.removeResult.call(resultDom, betaFile ?? createMockFile('missing.md'));
+      await flushMicrotasks();
+
+      expect(getItemParentPath(alpha)).toBeNull();
+    });
+
+    it('should keep an unchanged row element in place', async () => {
+      const component = createComponent();
+      component.load();
+
+      const item = addResult(resultDom, 'note.md');
+      const container = item.el.querySelector('.backlink-full-path');
+      addResult(resultDom, 'other.md');
+      await flushMicrotasks();
+
+      expect(item.el.querySelector('.backlink-full-path')).toBe(container);
+    });
+
+    it('should skip a row with no tree-item-inner', async () => {
+      resultDomPrototype.addResult = vi.fn().mockImplementation(function addResultMock(this: ResultDom, file: TFile): ResultDomItem {
+        const item = createOriginalItem(false);
+        this.resultDomLookup.set(file, item);
+        return item;
+      });
+      const component = createComponent();
+      component.load();
+
+      const item = addResult(resultDom, 'a/note.md');
+      await flushMicrotasks();
+
+      expect(item.el.querySelector('.tree-item-inner')).toBeNull();
+    });
+
+    it('should not relabel once the mode is turned off before the pass runs', async () => {
+      const component = createComponent();
+      component.load();
+
+      const item = addResult(resultDom, 'a/note.md');
+      settings.shouldUseShortestUniquePath = false;
+      await flushMicrotasks();
+
+      expect(getItemParentPath(item)?.textContent).toBe('a/');
+    });
+
+    it('should ignore removals outside the backlinks pane', async () => {
+      const component = createComponent();
+      component.load();
+      const otherResultDom = createResultDom(createDiv({ cls: 'search-result-container' }));
+
+      resultDomPrototype.removeResult.call(otherResultDom, createMockFile('a/note.md'));
+      await flushMicrotasks();
+
+      expect(otherResultDom.resultDomLookup.size).toBe(0);
+    });
+  });
+
   function addResult(targetResultDom: ResultDom, filePath: string): ResultDomItem {
     return resultDomPrototype.addResult.call(targetResultDom, createMockFile(filePath), strictProxy<ResultDomResult>({}), 'content', true);
   }
 
   function createResultDom(parentEl: HTMLElement | null): ResultDom {
     const el = parentEl?.createDiv() ?? createDiv();
-    return castTo<ResultDom>(Object.assign(Object.create(resultDomPrototype), { el }));
+    return castTo<ResultDom>(Object.assign(Object.create(resultDomPrototype), { el, resultDomLookup: new Map<TFile, ResultDomItem>() }));
   }
 
   function createComponent(): ResultDomAddResultPatchComponent {
@@ -357,6 +478,15 @@ function createOriginalItem(hasTreeItemInner: boolean): ResultDomItem {
     inner.textContent = 'Original';
   }
   return strictProxy<ResultDomItem>({ el });
+}
+
+async function flushMicrotasks(): Promise<void> {
+  await noopAsync();
+}
+
+function getItemParentPath(item: ResultDomItem): Element | null {
+  const container = item.el.querySelector('.backlink-full-path');
+  return (container instanceof HTMLDivElement) ? getPart(container, 'parent-path') : null;
 }
 
 function getPart(container: HTMLDivElement, part: string): Element | null {

@@ -1,4 +1,7 @@
-import type { ResultDom } from '@obsidian-typings/obsidian-public-latest';
+import type {
+  ResultDom,
+  ResultDomItem
+} from '@obsidian-typings/obsidian-public-latest';
 import type { App } from 'obsidian';
 
 import { MonkeyAroundComponent } from '@mnaoumov/obsidian-lib/components/monkey-around-component';
@@ -8,7 +11,17 @@ import {
   TFile
 } from 'obsidian';
 
+import type {
+  BacklinkTitleParts,
+  ShownParentPathPartCount
+} from '../backlink-title.ts';
 import type { PluginSettingsComponent } from '../plugin-settings-component.ts';
+
+import {
+  computeShortestUniqueParentPathPartCounts,
+  getFixedParentPathPartCount,
+  getShownParentPathParts
+} from '../backlink-title.ts';
 
 /*
  * `ResultDom` is one class shared by every file result list: the backlinks component's linked and unlinked mentions,
@@ -24,10 +37,19 @@ interface ResultDomAddResultPatchComponentConstructorParams {
   readonly resultDom: ResultDom;
 }
 
+interface ResultDomAddResultPatchComponentRenderTitleParams {
+  readonly file: TFile;
+  readonly resultDomItem: ResultDomItem;
+  readonly shownParentPathPartCount: ShownParentPathPartCount;
+  readonly titleParts: BacklinkTitleParts;
+}
+
 export class ResultDomAddResultPatchComponent extends MonkeyAroundComponent {
   private readonly app: App;
   private readonly pluginSettingsComponent: PluginSettingsComponent;
+  private readonly renderedLabelKeys = new WeakMap<ResultDomItem, string>();
   private readonly resultDom: ResultDom;
+  private readonly resultDomsPendingRelabel = new Set<ResultDom>();
 
   public constructor(params: ResultDomAddResultPatchComponentConstructorParams) {
     super();
@@ -49,17 +71,54 @@ export class ResultDomAddResultPatchComponent extends MonkeyAroundComponent {
         if (!isBacklinkResultDom(originalThis)) {
           return resultDomItem;
         }
-        const fileNameCaptionEl = resultDomItem.el.querySelector('.tree-item-inner');
-        if (fileNameCaptionEl) {
-          fileNameCaptionEl.empty();
-          fileNameCaptionEl.append(this.generateBacklinkTitle(file));
-        }
+        const titleParts = this.getTitleParts(file);
+        this.renderTitle({
+          file,
+          resultDomItem,
+          shownParentPathPartCount: getFixedParentPathPartCount(titleParts.parentPathParts.length, this.pluginSettingsComponent.settings),
+          titleParts
+        });
+        this.scheduleRelabel(originalThis);
         return resultDomItem;
+      }
+    });
+
+    /*
+     * A removed row can make another row's name unique again, so the shortest unique path is recomputed then too.
+     */
+    this.registerMethodPatch({
+      $object: getPrototypeOf(this.resultDom),
+      methodName: 'removeResult',
+      patchHandler: ({
+        fallback,
+        originalThis
+      }) => {
+        const result = fallback();
+        if (isBacklinkResultDom(originalThis)) {
+          this.scheduleRelabel(originalThis);
+        }
+        return result;
       }
     });
   }
 
-  private generateBacklinkTitle(file: TFile): HTMLDivElement {
+  private getTitle(file: TFile): null | string {
+    const titlePropertyName = this.pluginSettingsComponent.settings.titlePropertyName;
+    if (!titlePropertyName) {
+      return null;
+    }
+
+    const value: unknown = this.app.metadataCache.getFileCache(file)?.frontmatter?.[titlePropertyName];
+    const title: unknown = Array.isArray(value) ? value[0] : value;
+    if (typeof title !== 'string') {
+      return null;
+    }
+
+    const trimmedTitle = title.trim();
+    return trimmedTitle || null;
+  }
+
+  private getTitleParts(file: TFile): BacklinkTitleParts {
     let fileNamePart = this.pluginSettingsComponent.settings.shouldIncludeExtension ? file.name : file.basename;
 
     let parentPathParts = file.path.split('/').slice(0, -1);
@@ -88,29 +147,66 @@ export class ResultDomAddResultPatchComponent extends MonkeyAroundComponent {
       }
     }
 
-    if (this.pluginSettingsComponent.settings.pathDepth > 0) {
-      const partsToSkipCount = Math.max(0, parentPathParts.length - this.pluginSettingsComponent.settings.pathDepth + 1);
-      if (partsToSkipCount > 0) {
-        parentPathParts.splice(0, partsToSkipCount);
-        if (this.pluginSettingsComponent.settings.shouldShowEllipsisForSkippedPathParts) {
-          parentPathParts.unshift('...');
-        }
-      }
+    return { fileNamePart, parentPathParts };
+  }
+
+  /*
+   * Every row of a list must be known before any label can be called unique, and Obsidian adds a list's rows one
+   * `addResult` call at a time. So the list is relabelled once, after the calls of the current task, rather than after
+   * each one, which would be quadratic in the rows.
+   */
+  private relabel(resultDom: ResultDom): void {
+    this.resultDomsPendingRelabel.delete(resultDom);
+    if (!this.pluginSettingsComponent.settings.shouldUseShortestUniquePath) {
+      return;
     }
 
-    if (this.pluginSettingsComponent.settings.shouldReversePathParts) {
+    const entries = Array.from(resultDom.resultDomLookup, ([file, resultDomItem]) => ({
+      file,
+      resultDomItem,
+      titleParts: this.getTitleParts(file)
+    }));
+    const shortestUniquePathEntries = computeShortestUniqueParentPathPartCounts(
+      entries,
+      (entry) => entry.titleParts,
+      this.pluginSettingsComponent.settings
+    );
+
+    for (const { item, shownParentPathPartCount } of shortestUniquePathEntries) {
+      this.renderTitle({ ...item, shownParentPathPartCount });
+    }
+  }
+
+  private renderTitle(params: ResultDomAddResultPatchComponentRenderTitleParams): void {
+    const { file, resultDomItem, shownParentPathPartCount, titleParts } = params;
+    const fileNameCaptionEl = resultDomItem.el.querySelector('.tree-item-inner');
+    if (!fileNameCaptionEl) {
+      return;
+    }
+
+    const settings = this.pluginSettingsComponent.settings;
+    const parentPathParts = getShownParentPathParts(titleParts.parentPathParts, shownParentPathPartCount, settings);
+
+    // The relabel pass revisits every row, and most keep their label, so a row whose label is unchanged is left alone.
+    const labelKey = [file.path, titleParts.fileNamePart, ...parentPathParts].join('\0');
+    if (this.renderedLabelKeys.get(resultDomItem) === labelKey && fileNameCaptionEl.firstElementChild?.classList.contains('backlink-full-path')) {
+      return;
+    }
+    this.renderedLabelKeys.set(resultDomItem, labelKey);
+
+    if (settings.shouldReversePathParts) {
       parentPathParts.reverse();
     }
 
-    const pathSeparator = this.pluginSettingsComponent.settings.shouldReversePathParts ? ' \u{2190} ' : '/';
+    const pathSeparator = settings.shouldReversePathParts ? ' \u{2190} ' : '/';
     const parentString = parentPathParts.join(pathSeparator);
 
     const container = createDiv({
       cls: ['backlink-full-path', 'backlink-control']
     });
-    container.dataset['shouldHighlightFileName'] = this.pluginSettingsComponent.settings.shouldHighlightFileName.toString();
-    container.dataset['shouldEnlargeHighlightedFileName'] = this.pluginSettingsComponent.settings.shouldEnlargeHighlightedFileName.toString();
-    container.dataset['shouldDisplayParentPathOnSeparateLine'] = this.pluginSettingsComponent.settings.shouldDisplayParentPathOnSeparateLine.toString();
+    container.dataset['shouldHighlightFileName'] = settings.shouldHighlightFileName.toString();
+    container.dataset['shouldEnlargeHighlightedFileName'] = settings.shouldEnlargeHighlightedFileName.toString();
+    container.dataset['shouldDisplayParentPathOnSeparateLine'] = settings.shouldDisplayParentPathOnSeparateLine.toString();
     container.createSpan({
       cls: 'full-path',
       text: file.path
@@ -121,40 +217,35 @@ export class ResultDomAddResultPatchComponent extends MonkeyAroundComponent {
       attr: {
         part: 'file-name'
       },
-      text: fileNamePart
+      text: titleParts.fileNamePart
     });
 
     if (parentString) {
       let text = parentString;
-      if (!this.pluginSettingsComponent.settings.shouldDisplayParentPathOnSeparateLine) {
-        text = this.pluginSettingsComponent.settings.shouldReversePathParts ? pathSeparator + text : text + pathSeparator;
+      if (!settings.shouldDisplayParentPathOnSeparateLine) {
+        text = settings.shouldReversePathParts ? pathSeparator + text : text + pathSeparator;
       }
       shadowRoot.createSpan({
         attr: {
           part: 'parent-path'
         },
-        prepend: !this.pluginSettingsComponent.settings.shouldReversePathParts && !this.pluginSettingsComponent.settings.shouldDisplayParentPathOnSeparateLine,
+        prepend: !settings.shouldReversePathParts && !settings.shouldDisplayParentPathOnSeparateLine,
         text
       });
     }
 
-    return container;
+    fileNameCaptionEl.empty();
+    fileNameCaptionEl.append(container);
   }
 
-  private getTitle(file: TFile): null | string {
-    const titlePropertyName = this.pluginSettingsComponent.settings.titlePropertyName;
-    if (!titlePropertyName) {
-      return null;
+  private scheduleRelabel(resultDom: ResultDom): void {
+    if (!this.pluginSettingsComponent.settings.shouldUseShortestUniquePath || this.resultDomsPendingRelabel.has(resultDom)) {
+      return;
     }
-
-    const value: unknown = this.app.metadataCache.getFileCache(file)?.frontmatter?.[titlePropertyName];
-    const title: unknown = Array.isArray(value) ? value[0] : value;
-    if (typeof title !== 'string') {
-      return null;
-    }
-
-    const trimmedTitle = title.trim();
-    return trimmedTitle || null;
+    this.resultDomsPendingRelabel.add(resultDom);
+    queueMicrotask(() => {
+      this.relabel(resultDom);
+    });
   }
 }
 
