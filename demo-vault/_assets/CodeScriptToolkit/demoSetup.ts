@@ -16,10 +16,13 @@ interface DemoSettingsPatch {
   readonly pathDepth?: number;
   readonly rootPaths?: readonly string[];
   readonly shouldDisplayParentPathOnSeparateLine?: boolean;
+  readonly shouldEnlargeHighlightedFileName?: boolean;
   readonly shouldHighlightFileName?: boolean;
   readonly shouldIncludeExtension?: boolean;
   readonly shouldReversePathParts?: boolean;
   readonly shouldShowEllipsisForSkippedPathParts?: boolean;
+  readonly shouldShowPathForDuplicatesOnly?: boolean;
+  readonly shouldUseShortestUniquePath?: boolean;
   readonly titlePropertyName?: string;
 }
 
@@ -82,10 +85,13 @@ export async function restoreDefaults(app: App): Promise<void> {
     pathDepth: 0,
     rootPaths: [],
     shouldDisplayParentPathOnSeparateLine: false,
+    shouldEnlargeHighlightedFileName: true,
     shouldHighlightFileName: true,
     shouldIncludeExtension: true,
     shouldReversePathParts: false,
     shouldShowEllipsisForSkippedPathParts: true,
+    shouldShowPathForDuplicatesOnly: false,
+    shouldUseShortestUniquePath: false,
     titlePropertyName: ''
   });
 }
