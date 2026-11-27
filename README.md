@@ -44,6 +44,7 @@ A copy of the vault ships with every release. You can access it via any of the f
 ## What it does
 
 - **Full paths in the Backlinks pane**, so notes sharing a name are distinguishable — shown side by side with Obsidian's default. [01 Backlink full path](<./demo-vault/01 Backlink full path.md>)
+- **Shortest unique path**, an opt-in mode that adds parent folders only where backlink names collide, one at a time until they differ. [02 Settings](<./demo-vault/02 Settings.md>)
 - **Every setting**, by the key it is stored under. [02 Settings](<./demo-vault/02 Settings.md>)
 
 ## See also

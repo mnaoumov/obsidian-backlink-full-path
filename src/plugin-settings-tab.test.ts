@@ -79,6 +79,8 @@ describe('PluginSettingsTab', () => {
     expect(names).toStrictEqual([
       'Include extension',
       'Path depth',
+      'Shortest unique path',
+      'Show path for duplicates only',
       'Show ellipsis for skipped path parts',
       'Highlight file name',
       'Enlarge highlighted file name',

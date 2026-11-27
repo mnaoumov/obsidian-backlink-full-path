@@ -10,8 +10,12 @@ Open **Settings -> Community plugins -> `Backlink Full Path`** to configure the 
   - folders to treat as roots; paths under them are shown relative to the root.
 - `shouldReversePathParts`
   - render the path from the file outwards instead of from the root inwards.
+- `shouldUseShortestUniquePath`
+  - add parent folders only where backlink names collide: each backlink starts at `pathDepth` (`0` or `1` - the name alone) and backlinks whose names still collide get one more folder at a time until they differ. Folders above a root are never added.
+- `shouldShowPathForDuplicatesOnly`
+  - with the shortest unique path on, a backlink whose name is unique shows the name alone, with no ellipsis, whatever `pathDepth` says.
 - `shouldShowEllipsisForSkippedPathParts`
-  - show an ellipsis where parts were trimmed by `pathDepth` or a root.
+  - show an ellipsis where parts were trimmed by `pathDepth` or by the shortest unique path.
 
 ## Which name to show
 
@@ -61,6 +65,17 @@ await require('/demoSetup.ts').changeSettings(app, { pathDepth: 0, rootPaths: ['
 ```
 
 Manual equivalent: add that folder to **Root paths** (and set **Path depth** back to `0`).
+
+```code-button
+---
+caption: Add folders only where names collide (shortest unique path)
+---
+await require('/demoSetup.ts').changeSettings(app, { pathDepth: 0, rootPaths: [], shouldShowEllipsisForSkippedPathParts: false, shouldUseShortestUniquePath: true });
+```
+
+The three `Meeting` notes become `Notes/Meeting.md`, `Alpha/Meeting.md` and `Beta/Meeting.md`: one folder each is enough to tell them apart, and `Projects` is left out.
+
+Manual equivalent: turn on **Shortest unique path**, turn off **Show ellipsis for skipped path parts**, and set **Path depth** to `0`.
 
 ```code-button
 ---

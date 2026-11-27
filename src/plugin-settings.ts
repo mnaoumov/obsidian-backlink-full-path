@@ -17,5 +17,9 @@ export class PluginSettings {
 
   public shouldShowEllipsisForSkippedPathParts = true;
 
+  public shouldShowPathForDuplicatesOnly = false;
+
+  public shouldUseShortestUniquePath = false;
+
   public titlePropertyName = '';
 }
