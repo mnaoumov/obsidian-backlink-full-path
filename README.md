@@ -52,12 +52,14 @@ A copy of the vault ships with every release. You can access it via any of the f
 
 | Plugin | Features | How `Backlink Full Path` differs |
 | --- | --- | --- |
-| [`Context Titles`](https://community.obsidian.md/plugins/context-titles) | Folder context for duplicate names in the graph | Same disambiguation goal; targets the Backlinks pane |
-| [`Hierarchical Backlinks`](https://community.obsidian.md/plugins/hierarchical-backlinks) | Separate backlink view; folder tree | Same path-context goal; keeps the core Backlinks pane and adds paths to rows |
-| [`Tab File Path`](https://community.obsidian.md/plugins/tab-file-path) | File paths in tabs | Same path-display goal; targets the Backlinks pane |
-| [`Unique Tab Labels`](https://community.obsidian.md/plugins/unique-tab-labels) | Parent-folder prefixes on tab labels | Same disambiguation goal; targets the Backlinks pane |
+| [`Backlinks Enhanced`](https://github.com/vaniwiki/obsidian-backlinks-enhanced) | Backlinks grouped by path-based categories | Same path-context goal; labels each row with its path instead of grouping rows |
+| [`Context Titles`](https://community.obsidian.md/plugins/context-titles) | Folder context for duplicate names in the graph; only as many folders as make names unique | Same disambiguation goal; targets the Backlinks pane instead of the graph |
+| [`Front Matter Title`](https://community.obsidian.md/plugins/obsidian-front-matter-title-plugin) | Titles from a note property in place of file names across the app, Backlinks included; title templates | Covers part of it: a property as the shown name; adds the folder path, roots, trimming and folder-note names |
+| [`Hierarchical Backlinks`](https://community.obsidian.md/plugins/hierarchical-backlinks) | Separate backlink view; folder tree; a property as the display name; folder notes | Same path-context goal; keeps the core Backlinks pane and adds paths to its rows |
+| [`Tab File Path`](https://community.obsidian.md/plugins/tab-file-path) | File paths in tabs | Same path-display goal; targets the Backlinks pane instead of tabs |
+| [`Unique Tab Labels`](https://community.obsidian.md/plugins/unique-tab-labels) | Parent folders added to tab labels until they are unique | Same disambiguation goal; targets the Backlinks pane instead of tabs |
 
-Last searched for similar plugins on 2026-10-26.
+Last searched for similar plugins on 2026-11-27.
 
 ## Installation
 
