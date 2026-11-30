@@ -25,7 +25,7 @@ caption: Open "Shared topic" and show its Backlinks pane
 await require('/demoSetup.ts').showBacklinks(app);
 ```
 
-Manual equivalent: open [Shared topic](<./Materials/01 Backlink full path/Shared topic.md>), then run **Backlinks: Show backlinks** (or click the link icon in the right sidebar).
+Manual equivalent: open [Shared topic](<./Materials/01 Backlink full path/Shared topic.md>), then run `Backlinks: Show backlinks` (or click the link icon in the right sidebar).
 
 Each backlink carries its full path. To see what the pane looks like without the plugin - the first screenshot above, but live - turn it off and back on:
 
