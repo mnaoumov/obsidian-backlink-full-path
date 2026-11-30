@@ -64,7 +64,7 @@ async function runStep(step: Step): Promise<readonly string[]> {
       }
 
       function readCaptions(resultDomLookup: Map<TFile, ResultDomItem> | undefined): string[] {
-        return [...resultDomLookup?.values() ?? []].map((item) => item.el.querySelector('.tree-item-inner')?.textContent ?? '');
+        return [...(resultDomLookup?.values() ?? [])].map((item) => item.el.querySelector('.tree-item-inner')?.textContent ?? '');
       }
 
       /*

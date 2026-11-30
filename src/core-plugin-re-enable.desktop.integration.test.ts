@@ -106,7 +106,7 @@ async function runStep(step: Step): Promise<StepResult> {
           corePlugin.instance.openBacklinksForActiveFile(true);
           await sleep(settleInMs);
           const backlinkView = await getBacklinkView();
-          renderedCaptions = [...backlinkView?.backlink.backlinkDom.resultDomLookup.values() ?? []].map((item) => item.el.querySelector('.tree-item-inner')?.textContent ?? '');
+          renderedCaptions = [...(backlinkView?.backlink.backlinkDom.resultDomLookup.values() ?? [])].map((item) => item.el.querySelector('.tree-item-inner')?.textContent ?? '');
           break;
         }
         case 'setUp': {

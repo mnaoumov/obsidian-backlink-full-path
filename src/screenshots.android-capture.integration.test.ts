@@ -310,7 +310,7 @@ beforeAll(async () => {
           const linkingPaths = fixtureFiles
             .filter((fixtureFile) => app.metadataCache.resolvedLinks[fixtureFile.path]?.[subjectNotePath] !== undefined)
             .map((fixtureFile) => fixtureFile.path);
-          const listedPaths = new Set([...backlinks?.backlinkDom.resultDomLookup.keys() ?? []].map((file) => file.path));
+          const listedPaths = new Set([...(backlinks?.backlinkDom.resultDomLookup.keys() ?? [])].map((file) => file.path));
           return linkingPaths.length === backlinkCount && linkingPaths.every((path) => listedPaths.has(path));
         },
         timeoutInMilliseconds: SETTLE_TIMEOUT_IN_MILLISECONDS
