@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## 1.11.0
+
+This release has 1 new feature, 1 fix and 7 documentation changes. 5 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- shortest unique path for backlink names
+
+### Fixed
+
+- **deps:** float @mnaoumov/typescript-dev-toolkit to ^11.1.2
+
+### Documentation
+
+- write command names as one code span, never bold
+- **readme:** add the missing comma to the Debugging section
+- write command names as one code span
+- **readme:** refresh the See also comparison of similar plugins
+- say the Open demo vault command is desktop-only
+- **readme:** use the plugin badge line with Obsidian downloads and minimum version
+- **changelog:** describe the 1.0.0 release for readers
+
 ## 1.10.0
 
 This release has 1 new feature and 2 documentation changes. 1 maintenance commit (tests, build, CI, refactoring, dependencies) is not listed.

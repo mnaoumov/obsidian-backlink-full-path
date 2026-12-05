@@ -6,6 +6,6 @@
   "id": "backlink-full-path",
   "isDesktopOnly": false,
   "name": "Backlink Full Path",
-  "version": "1.10.0",
-  "minAppVersion": "1.14.5"
+  "version": "1.11.0",
+  "minAppVersion": "1.15.1"
 }
