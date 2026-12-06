@@ -28,7 +28,11 @@
     "tsbuildinfo",
     "unsanitized",
     "unvalidated",
-    "wdio"
+    "wdio",
+    "dprint",
+    "edgedriver",
+    "esbuild",
+    "geckodriver"
   ],
   "ignoreWords": [],
   "import": [],
