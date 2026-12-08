@@ -148,7 +148,7 @@ beforeAll(async () => {
   await applyObsidianTheme({ theme: 'dark', vaultPath: vaultPath() });
 
   await evalInObsidian({
-    async callback({ app, backlinkCount, lib: { waitUntil }, settleDelayInMilliseconds, settleTimeoutInMilliseconds, subjectNotePath }) {
+    async callback({ app, backlinkCount, lib: { useVaultConfig, waitUntil }, settleDelayInMilliseconds, settleTimeoutInMilliseconds, subjectNotePath }) {
       const BACKLINKS_PANE_WIDTH_IN_PIXELS = 560;
 
       const backlinkPlugin = app.internalPlugins.getPluginById('backlink');
@@ -178,7 +178,8 @@ beforeAll(async () => {
       app.workspace.leftSplit.collapse();
       (app.workspace.rightSplit as WorkspaceSidedock).setSize(BACKLINKS_PANE_WIDTH_IN_PIXELS);
 
-      app.vault.setConfig('showInlineTitle', false);
+      // The capture vault is thrown away after the run, so the override is never restored.
+      await useVaultConfig({ values: { showInlineTitle: false } });
       app.updateInlineTitleDisplay();
 
       const backlinkView: unknown = app.workspace.getLeavesOfType('backlink')[0]?.view;
