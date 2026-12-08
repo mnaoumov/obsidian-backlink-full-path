@@ -202,7 +202,7 @@ beforeAll(async () => {
   });
 
   setupDiagnostics = await evalInObsidian({
-    async callback({ app, backlinkCount, fontSizeInPixels, lib: { waitUntil }, subjectNotePath }) {
+    async callback({ app, backlinkCount, fontSizeInPixels, lib: { useVaultConfig, waitUntil }, subjectNotePath }) {
       const SETTLE_DELAY_IN_MILLISECONDS = 1500;
       // A closure runs inside ONE Appium `execute/sync` call, which WebDriver
       // caps around 30s — well below the harness's own timeouts. A longer wait
@@ -237,13 +237,14 @@ beforeAll(async () => {
       // Slightly bigger type, because a 900x1600 listing image is read as a
       // THUMBNAIL. Not much bigger: the paths are long, and past ~18px the
       // entry titles start wrapping mid-word, which reads as a rendering bug.
-      app.vault.setConfig('baseFontSize', fontSizeInPixels);
+      // The capture vault is thrown away after the run, so the override is never restored.
+      await useVaultConfig({ values: { baseFontSize: fontSizeInPixels } });
       app.updateFontSize();
 
       // The note's own `# Shared topic` heading already titles it, so Obsidian's
       // inline title renders the name twice. `updateOptions` does NOT pick this
       // up — the setting is applied by toggling a class on `document.body`.
-      app.vault.setConfig('showInlineTitle', false);
+      await useVaultConfig({ values: { showInlineTitle: false } });
       app.updateInlineTitleDisplay();
 
       // Context excerpts OFF, exactly as on desktop. Turning them on to fill a

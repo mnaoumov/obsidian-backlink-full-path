@@ -10,11 +10,11 @@ Without this plugin, the Backlinks pane lists three identical `Meeting` entries.
 
 By default Obsidian shows only the note name, which cannot tell three notes called `Meeting` apart:
 
-![The Backlinks pane showing only note names](<./_assets/images/just-name.png>)
+![The Backlinks pane showing only note names](<./Attachments/just-name.png>)
 
 With the plugin, each backlink carries its full path:
 
-![The Backlinks pane showing full paths](<./_assets/images/full-path.png>)
+![The Backlinks pane showing full paths](<./Attachments/full-path.png>)
 
 ## Try it
 

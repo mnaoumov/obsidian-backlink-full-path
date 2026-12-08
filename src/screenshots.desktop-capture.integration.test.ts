@@ -192,7 +192,7 @@ beforeAll(async () => {
   await applyObsidianTheme({ theme: 'dark', vaultPath: vaultPath() });
 
   await evalInObsidian({
-    async callback({ app, backlinkCount, lib: { waitUntil }, subjectNotePath }) {
+    async callback({ app, backlinkCount, lib: { useVaultConfig, waitUntil }, subjectNotePath }) {
       /*
        * Under the transport's ~30s per-closure cap, not at it. At 30_000 this ceiling was unreachable: the
        * whole eval is killed at the cap first, and reported as a bare transport timeout naming the harness
@@ -234,7 +234,8 @@ beforeAll(async () => {
 
       // The note's own `# Shared topic` heading already titles it, so Obsidian's
       // inline title renders the name twice.
-      app.vault.setConfig('showInlineTitle', false);
+      // The capture vault is thrown away after the run, so the override is never restored.
+      await useVaultConfig({ values: { showInlineTitle: false } });
       app.updateInlineTitleDisplay();
 
       // Context excerpts turn every entry into a block of highlighted raw
