@@ -2,50 +2,76 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-backlink-full-path)](https://github.com/mnaoumov/obsidian-backlink-full-path/releases) [![Obsidian downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json&query=%24%5B%27backlink-full-path%27%5D.downloads&label=Obsidian%20downloads)](https://community.obsidian.md/plugins/backlink-full-path) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-backlink-full-path?label=Obsidian)](https://github.com/mnaoumov/obsidian-backlink-full-path/blob/main/manifest.json) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-backlink-full-path)
 
-[Obsidian](https://obsidian.md/)'s Backlinks pane lists each backlink by note name alone. If you keep a `Meeting` note in three different project folders — which is the natural way to organize them — the pane shows three identical rows and no way to tell which is which without opening each one.
-
-This plugin shows each backlink's **full path** instead, so the list identifies its notes.
+Shows each backlink in Obsidian's Backlinks pane by its full folder path, so notes that share a name, such as three notes called `Meeting`, can be told apart.
 
 <!-- markdownlint-disable MD033 -->
 
-<a href="https://github.com/mnaoumov/obsidian-backlink-full-path/blob/HEAD/images/screenshots/screenshot-desktop-1.png"><img src="images/screenshots/screenshot-desktop-1.png" alt="Every backlink shows its full folder path" width="600"></a>
-
-<details>
-<summary>More screenshots</summary>
-
-<div>
-<a href="https://github.com/mnaoumov/obsidian-backlink-full-path/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="Without the plugin: seven notes, all named Meeting" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-backlink-full-path/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="Show paths relative to a folder you choose" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-backlink-full-path/blob/HEAD/images/screenshots/screenshot-desktop-4.png"><img src="images/screenshots/screenshot-desktop-4.png" alt="Trim long paths to the folder that matters" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-backlink-full-path/blob/HEAD/images/screenshots/screenshot-desktop-5.png"><img src="images/screenshots/screenshot-desktop-5.png" alt="Or read the path outwards, file name first" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-backlink-full-path/blob/HEAD/images/screenshots/screenshot-mobile-1.png"><img src="images/screenshots/screenshot-mobile-1.png" alt="Every backlink shows its full folder path" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-backlink-full-path/blob/HEAD/images/screenshots/screenshot-mobile-2.png"><img src="images/screenshots/screenshot-mobile-2.png" alt="Without the plugin: seven notes, all named Meeting" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-backlink-full-path/blob/HEAD/images/screenshots/screenshot-mobile-3.png"><img src="images/screenshots/screenshot-mobile-3.png" alt="Show paths relative to a folder you choose" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-backlink-full-path/blob/HEAD/images/screenshots/screenshot-mobile-4.png"><img src="images/screenshots/screenshot-mobile-4.png" alt="Trim long paths to the folder that matters" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-backlink-full-path/blob/HEAD/images/screenshots/screenshot-mobile-5.png"><img src="images/screenshots/screenshot-mobile-5.png" alt="Or read the path outwards, file name first" width="270"></a>
-</div>
-
-</details>
+<a href="https://github.com/mnaoumov/obsidian-backlink-full-path/blob/HEAD/images/films/full-paths.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/mnaoumov/obsidian-backlink-full-path/HEAD/images/films/full-paths.png"><img src="images/films/full-paths.gif" alt="Seven backlinks all named Meeting turn into seven folder paths when the plugin is on, then show relative to a chosen folder and trimmed to the folder that matters" width="600"></picture></a>
 
 <!-- markdownlint-enable MD033 -->
 
-## Demo vault
+- Every row of the Backlinks pane carries its folder path, beside the note name.
+- Paths shown relative to root folders you choose, or trimmed to the last few folders.
+- A shortest-unique-path mode that adds parent folders only where names collide.
+- A note property, such as `title`, or the folder of a folder note, as the shown name.
 
-**The documentation is a demo vault.** Every feature has a note that explains what it does and why you would want it, with three same-named notes already in place so the ambiguity is in front of you.
+## Quick start
 
-**[Start reading here](<./demo-vault/00 Start.md>)** — it is plain markdown, so it works on `GitHub` with nothing installed.
+1. Install the plugin from [the official Community Plugins repository](https://community.obsidian.md/plugins/backlink-full-path) and enable it.
+2. Open any note and its Backlinks pane: each backlink now shows its folder path.
 
-A copy of the vault ships with every release. You can access it via any of the following:
+The documentation is an interactive demo vault, with three same-named notes already in place so the ambiguity is in front of you. You can open it by:
 
-1. Running the `Backlink Full Path: Open demo vault` command, on desktop. The command is not available on mobile, so use the next option there.
-2. Downloading `backlink-full-path-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-backlink-full-path/releases). It unzips into a single `backlink-full-path-demo-vault-<version>` folder.
-3. Browsing its source in [`demo-vault/`](./demo-vault/README.md) in this repository.
+1. [Browsing it online](https://mnaoumov.dev/obsidian-backlink-full-path/), with nothing installed.
+2. Running the `Backlink Full Path: Open demo vault` command, on desktop.
+3. Downloading `backlink-full-path-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-backlink-full-path/releases).
 
-## What it does
+## Feature tour
 
-- **Full paths in the Backlinks pane**, so notes sharing a name are distinguishable — shown side by side with Obsidian's default. [01 Backlink full path](<./demo-vault/01 Backlink full path.md>)
-- **Shortest unique path**, an opt-in mode that adds parent folders only where backlink names collide, one at a time until they differ. [02 Settings](<./demo-vault/02 Settings.md>)
-- **Every setting**, by the key it is stored under. [02 Settings](<./demo-vault/02 Settings.md>)
+### Full paths in the Backlinks pane
+
+Obsidian lists each backlink by note name alone, so a `Meeting` note in three project folders shows up as three identical rows. The plugin adds each note's folder path to its row, and highlights the file name within it.
+
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-backlink-full-path/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="Without the plugin: seven notes, all named Meeting" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
+
+More: [Backlink full path](https://mnaoumov.dev/obsidian-backlink-full-path/guides/backlink-full-path/)
+
+### Choose how much of the path to show
+
+Nominate root folders and paths under them are shown relative to the root. Set a path depth to keep only the folders closest to the note, or read the path outwards, file name first.
+
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-backlink-full-path/blob/HEAD/images/screenshots/screenshot-desktop-4.png"><img src="images/screenshots/screenshot-desktop-4.png" alt="Trim long paths to the folder that matters" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
+
+More: [Settings](https://mnaoumov.dev/obsidian-backlink-full-path/guides/settings/)
+
+### Shortest unique path
+
+An opt-in mode that starts from the name alone and adds parent folders only where backlink names collide, one folder at a time until they differ. A unique name can stay bare, with no ellipsis.
+
+More: [Settings](https://mnaoumov.dev/obsidian-backlink-full-path/guides/settings/)
+
+### Titles and folder notes
+
+A note property such as `title` can replace the file name. In a folder-note vault, where every backlink would read `index` or `README`, a folder note is shown by its folder's name instead.
+
+More: [Settings](https://mnaoumov.dev/obsidian-backlink-full-path/guides/settings/)
+
+## Documentation
+
+- [Documentation](https://mnaoumov.dev/obsidian-backlink-full-path/): the demo vault as a website, one guide per feature.
+- [Settings](https://mnaoumov.dev/obsidian-backlink-full-path/guides/settings/): every option, by the key it is stored under.
+- [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/): debug messages for this plugin (id: `backlink-full-path`) are hidden by default.
+- [Changelog](https://github.com/mnaoumov/obsidian-backlink-full-path/blob/HEAD/CHANGELOG.md)
+- [Contributing](https://github.com/mnaoumov/obsidian-backlink-full-path/blob/HEAD/CONTRIBUTING.md)
+- [Beta versions](https://github.com/mnaoumov/obsidian-backlink-full-path/releases): install the latest beta with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-backlink-full-path).
 
 ## See also
 
@@ -61,32 +87,6 @@ A copy of the vault ships with every release. You can access it via any of the f
 | [`Unique Tab Labels`](https://community.obsidian.md/plugins/unique-tab-labels) | Parent folders added to tab labels until they are unique | Same disambiguation goal; targets the Backlinks pane instead of tabs |
 
 Last searched for similar plugins on 2026-11-27.
-
-## Installation
-
-The plugin is available in [the official Community Plugins repository](https://community.obsidian.md/plugins/backlink-full-path).
-
-### Beta versions
-
-To install the latest beta release of this plugin (regardless if it is available in [the official Community Plugins repository](https://community.obsidian.md) or not), follow these steps:
-
-1. Ensure you have the [BRAT plugin](https://community.obsidian.md/plugins/obsidian42-brat) installed and enabled.
-2. Click [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-backlink-full-path).
-3. An Obsidian pop-up window should appear. In the window, click the `Add plugin` button once and wait a few seconds for the plugin to install.
-
-## Debugging
-
-By default, debug messages for this plugin (id: `backlink-full-path`) are hidden.
-
-If you need to enable them, refer to the [documentation](https://mnaoumov.dev/obsidian-lib/guides/debugging/).
-
-## Changelog
-
-All notable changes to this project will be documented in the [CHANGELOG](./CHANGELOG.md).
-
-## Contributing
-
-Contributions are welcome — see [CONTRIBUTING](./CONTRIBUTING.md) to get set up.
 
 ## Support
 
