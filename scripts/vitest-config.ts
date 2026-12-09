@@ -49,6 +49,11 @@ const SCREENSHOT_AVD_NAME = 'obsidian_screenshots';
 
 const APPIUM_URL = 'http://localhost:4723';
 
+const DEFAULT_GLOBAL_SETUP = 'obsidian-integration-testing/vitest-global-setup-plugin';
+const DEFAULT_SETUP = 'obsidian-integration-testing/vitest-setup';
+const INTEGRATION_TEST_GLOBAL_SETUP = '@mnaoumov/obsidian-dev-toolkit/integration-test-vitest-global-setup';
+const INTEGRATION_TEST_SETUP = '@mnaoumov/obsidian-dev-toolkit/integration-test-setup';
+
 /**
  * This AVD is cold-booted and rarely used, so Obsidian's first layout on it is
  * far slower than on the well-warmed shared one; the 90s default expires while
@@ -111,9 +116,34 @@ export const config = defineObsidianPluginVitestConfig({
           globalSetup: ['./scripts/demo-vault-global-setup.ts'],
           include: [DEMO_VAULT_TEST_FILES],
           name: 'integration-tests:demo-vault',
+          // Its own `globalSetup` does not seed the harness plugin, so it keeps the plain setup file `editContext` replaced.
+          setupFiles: [DEFAULT_SETUP],
           testTimeout: DEMO_VAULT_TIMEOUT_IN_MILLISECONDS
         }
       }
     ];
+  },
+  /*
+   * Seeds `@mnaoumov/obsidian-dev-toolkit`'s integration-test harness plugin alongside the plugin under test, so an
+   * `evalInObsidian` closure reaches the whole `@mnaoumov/obsidian-lib` surface as `lib.<helper>` - `lib.loadViewOfType`
+   * and `lib.ensureLoadedViewOfType` among them. Without it `lib` carries only the harness's own helpers.
+   *
+   * `integration-test-vitest-global-setup` replaces `obsidian-integration-testing/vitest-global-setup-plugin`, since it
+   * does everything that one does plus the seeding, so listing both would create the vault twice. Edited here rather
+   * than per project because `customProjects` runs after this and spreads `context.desktop` / `context.android`, so
+   * the capture projects inherit the same wiring.
+   */
+  editContext(context: ObsidianPluginVitestConfigContext): void {
+    for (const project of [context.android, context.desktop]) {
+      project.globalSetup = [...toArray(project.globalSetup).filter((setup) => setup !== DEFAULT_GLOBAL_SETUP), INTEGRATION_TEST_GLOBAL_SETUP];
+      project.setupFiles = [...toArray(project.setupFiles), INTEGRATION_TEST_SETUP];
+    }
   }
 });
+
+function toArray(value: string | string[] | undefined): string[] {
+  if (value === undefined) {
+    return [];
+  }
+  return Array.isArray(value) ? value : [value];
+}

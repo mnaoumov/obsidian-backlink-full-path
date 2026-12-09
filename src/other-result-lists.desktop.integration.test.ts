@@ -37,6 +37,7 @@ async function runStep(step: Step): Promise<readonly string[]> {
       FOLDER_PATH: folderPath,
       HIT_CONTENT: hitContent,
       HIT_PATH: hitPath,
+      lib: { loadViewOfType },
       QUERY_NOTE_PATH: queryNotePath,
       SEARCH_QUERY: searchQuery,
       SETTLE_IN_MS: settleInMs,
@@ -65,12 +66,11 @@ async function runStep(step: Step): Promise<readonly string[]> {
         case 'readSearchCaptions': {
           app.internalPlugins.getPluginById('global-search')?.instance.openGlobalSearch(searchQuery);
           await sleep(settleInMs);
-          const searchLeaf = app.workspace.getLeavesOfType('search')[0];
-          if (!searchLeaf) {
+          const searchView = await loadViewOfType(app, 'search');
+          if (!searchView) {
             throw new Error('The search pane did not open.');
           }
-          await searchLeaf.loadIfDeferred();
-          return readCaptions(searchLeaf.view, '.search-result-container');
+          return readCaptions(searchView, '.search-result-container');
         }
         default: {
           return [];

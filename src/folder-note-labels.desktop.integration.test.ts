@@ -1,5 +1,3 @@
-import type { BacklinkView } from '@obsidian-typings/obsidian-public-latest';
-
 import { evalInObsidian } from 'obsidian-integration-testing';
 import { getTemporaryVault } from 'obsidian-integration-testing/vitest-global-setup-plugin';
 import {
@@ -45,6 +43,7 @@ async function readLabels(patch: SettingsPatch): Promise<readonly Label[]> {
     async callback({
       app,
       FOLDER_PATH: folderPath,
+      lib: { ensureLoadedViewOfType },
       PATCH: settingsPatch,
       PLUGIN_ID: pluginId,
       SETTLE_IN_MS: settleInMs,
@@ -75,17 +74,10 @@ async function readLabels(patch: SettingsPatch): Promise<readonly Label[]> {
       });
 
       await app.workspace.getLeaf(false).openFile(targetFile);
-      if (app.workspace.getLeavesOfType('backlink').length === 0) {
-        await app.workspace.getRightLeaf(false)?.setViewState({ active: true, type: 'backlink' });
-      }
+      const backlinkView = await ensureLoadedViewOfType({ app, shouldReveal: true, side: 'right', viewType: 'backlink' });
       await sleep(settleInMs);
 
-      const backlinkLeaf = app.workspace.getLeavesOfType('backlink')[0];
-      if (!backlinkLeaf) {
-        throw new Error('The backlinks pane did not open.');
-      }
-      await backlinkLeaf.loadIfDeferred();
-      const items = [...(backlinkLeaf.view as BacklinkView).backlink.backlinkDom.resultDomLookup.values()];
+      const items = [...backlinkView.backlink.backlinkDom.resultDomLookup.values()];
       const labels = items.map((item) => {
         const shadowRoot = item.el.querySelector('.backlink-full-path')?.shadowRoot;
         return {
