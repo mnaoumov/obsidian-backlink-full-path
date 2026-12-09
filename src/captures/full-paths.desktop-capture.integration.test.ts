@@ -148,7 +148,7 @@ beforeAll(async () => {
   await applyObsidianTheme({ theme: 'dark', vaultPath: vaultPath() });
 
   await evalInObsidian({
-    async callback({ app, backlinkCount, lib: { useVaultConfig, waitUntil }, settleDelayInMilliseconds, settleTimeoutInMilliseconds, subjectNotePath }) {
+    async callback({ app, backlinkCount, lib: { loadViewOfType, useVaultConfig, waitUntil }, settleDelayInMilliseconds, settleTimeoutInMilliseconds, subjectNotePath }) {
       const BACKLINKS_PANE_WIDTH_IN_PIXELS = 560;
 
       const backlinkPlugin = app.internalPlugins.getPluginById('backlink');
@@ -182,7 +182,7 @@ beforeAll(async () => {
       await useVaultConfig({ values: { showInlineTitle: false } });
       app.updateInlineTitleDisplay();
 
-      const backlinkView: unknown = app.workspace.getLeavesOfType('backlink')[0]?.view;
+      const backlinkView: unknown = await loadViewOfType(app, 'backlink');
       if (backlinkView) {
         (backlinkView as BacklinkPaneView).backlink.setExtraContext(false);
         (backlinkView as BacklinkPaneView).backlink.setCollapseAll(true);
@@ -202,7 +202,7 @@ beforeAll(async () => {
   // Every row is a `Meeting.md`, so the default sort ties on all of them and keeps the order the async reads
   // complete in. Fixed modification times in path order, sorted old-to-new, give the same row order every run.
   await evalInObsidian({
-    async callback({ app, backlinkCount, lib: { waitUntil }, settleDelayInMilliseconds, settleTimeoutInMilliseconds, subjectNotePath, subjectRootPath }) {
+    async callback({ app, backlinkCount, lib: { loadViewOfType, waitUntil }, settleDelayInMilliseconds, settleTimeoutInMilliseconds, subjectNotePath, subjectRootPath }) {
       // 2024-01-01T00:00:00Z, one minute apart.
       const BASE_MTIME = 1_704_067_200_000;
       const MTIME_STEP_IN_MILLISECONDS = 60_000;
@@ -223,7 +223,7 @@ beforeAll(async () => {
         timeoutInMilliseconds: settleTimeoutInMilliseconds
       });
 
-      const backlinkView: unknown = app.workspace.getLeavesOfType('backlink')[0]?.view;
+      const backlinkView: unknown = await loadViewOfType(app, 'backlink');
       const backlinks = (backlinkView as BacklinkPaneView).backlink;
       backlinks.setSortOrder('byModifiedTimeReverse');
 

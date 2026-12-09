@@ -7,6 +7,7 @@ import type {
 } from 'obsidian';
 import type { Mock } from 'vitest';
 
+import { loadViewOfType } from '@mnaoumov/obsidian-lib/view-of-type';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import { ViewType } from '@obsidian-typings/obsidian-public-latest/implementations';
@@ -25,6 +26,10 @@ import type { PluginSettingsComponent } from './plugin-settings-component.ts';
 import { BacklinkFullPathComponent } from './backlink-full-path-component.ts';
 import { ResultDomAddResultPatchComponent } from './patches/result-dom-add-result-patch-component.ts';
 import { PluginSettings } from './plugin-settings.ts';
+
+vi.mock('@mnaoumov/obsidian-lib/view-of-type', () => ({
+  loadViewOfType: vi.fn()
+}));
 
 interface ComponentInternals {
   readonly getBacklinkComponent: () => Promise<BacklinkComponent | null>;
@@ -259,17 +264,15 @@ describe('BacklinkFullPathComponent', () => {
       expect(view).toBeNull();
     });
 
-    it('should load the deferred leaf and return its view', async () => {
+    it('should return the loaded backlink view', async () => {
       const backlinkView = strictProxy<BacklinkView>({});
-      const loadIfDeferred = vi.fn().mockResolvedValue(undefined);
       context.backlinkLeaves.push(castTo<WorkspaceLeaf>({
-        loadIfDeferred,
         view: backlinkView
       }));
 
       const view = await internals(context.component).getBacklinkView();
 
-      expect(loadIfDeferred).toHaveBeenCalled();
+      expect(loadViewOfType).toHaveBeenCalledWith(context.app, ViewType.Backlink);
       expect(view).toBe(backlinkView);
     });
   });
@@ -448,6 +451,8 @@ function createTestContext(): TestContext {
   const internalPluginsOn = vi.fn().mockReturnValue({});
   const on = vi.fn();
   const workspaceOn = vi.fn().mockReturnValue({});
+  // `loadViewOfType` is covered in obsidian-lib; here it answers with the first backlink leaf's view.
+  vi.mocked(loadViewOfType).mockImplementation((_app, viewType) => Promise.resolve(viewType === ViewType.Backlink ? castTo<never>(backlinkLeaves[0]?.view ?? null) : null));
 
   const app = strictProxy<App>({
     internalPlugins: {

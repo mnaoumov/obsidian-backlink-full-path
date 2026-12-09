@@ -1,7 +1,4 @@
-import type {
-  BacklinkView,
-  ResultDomItem
-} from '@obsidian-typings/obsidian-public-latest';
+import type { ResultDomItem } from '@obsidian-typings/obsidian-public-latest';
 import type {
   MarkdownView,
   TFile,
@@ -46,6 +43,7 @@ async function runStep(step: Step): Promise<readonly string[]> {
   return await evalInObsidian({
     async callback({
       app,
+      lib: { ensureLoadedViewOfType },
       LINKER_FOLDER_PATH: linkerFolderPath,
       LINKER_PATH: linkerPath,
       PLUGIN_ID: pluginId,
@@ -104,16 +102,12 @@ async function runStep(step: Step): Promise<readonly string[]> {
           return [];
         }
         case 'openPane': {
-          if (app.workspace.getLeavesOfType('backlink').length === 0) {
-            await app.workspace.getRightLeaf(false)?.setViewState({ active: true, type: 'backlink' });
+          const isPaneOpen = app.workspace.getLeavesOfType('backlink').length > 0;
+          const backlinkView = await ensureLoadedViewOfType({ app, shouldReveal: true, side: 'right', viewType: 'backlink' });
+          if (!isPaneOpen) {
             await sleep(settleInMs);
           }
-          const backlinkLeaf = app.workspace.getLeavesOfType('backlink')[0];
-          if (!backlinkLeaf) {
-            throw new Error('The backlinks pane did not open.');
-          }
-          await backlinkLeaf.loadIfDeferred();
-          return readCaptions((backlinkLeaf.view as BacklinkView).backlink.backlinkDom.resultDomLookup);
+          return readCaptions(backlinkView.backlink.backlinkDom.resultDomLookup);
         }
         case 'readInDocumentCaptions': {
           return readCaptions((getTargetLeaf()?.view as MarkdownView | undefined)?.backlinks?.backlinkDom.resultDomLookup);

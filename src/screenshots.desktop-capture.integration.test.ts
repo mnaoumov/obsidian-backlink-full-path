@@ -192,7 +192,7 @@ beforeAll(async () => {
   await applyObsidianTheme({ theme: 'dark', vaultPath: vaultPath() });
 
   await evalInObsidian({
-    async callback({ app, backlinkCount, lib: { useVaultConfig, waitUntil }, subjectNotePath }) {
+    async callback({ app, backlinkCount, lib: { loadViewOfType, useVaultConfig, waitUntil }, subjectNotePath }) {
       /*
        * Under the transport's ~30s per-closure cap, not at it. At 30_000 this ceiling was unreachable: the
        * whole eval is killed at the cap first, and reported as a bare transport timeout naming the harness
@@ -240,7 +240,7 @@ beforeAll(async () => {
 
       // Context excerpts turn every entry into a block of highlighted raw
       // Markdown, burying the path in the entry's title.
-      const backlinkView: unknown = app.workspace.getLeavesOfType('backlink')[0]?.view;
+      const backlinkView: unknown = await loadViewOfType(app, 'backlink');
       if (backlinkView) {
         (backlinkView as BacklinkPaneView).backlink.setExtraContext(false);
         (backlinkView as BacklinkPaneView).backlink.setCollapseAll(true);
@@ -257,7 +257,7 @@ beforeAll(async () => {
   // complete, which differs from run to run. Give each fixture a distinct, fixed mtime in path order and
   // sort old-to-new, so the rows read in path order every run.
   await evalInObsidian({
-    async callback({ app, backlinkCount, lib: { waitUntil }, subjectNotePath, subjectRootPath }) {
+    async callback({ app, backlinkCount, lib: { loadViewOfType, waitUntil }, subjectNotePath, subjectRootPath }) {
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 12_000;
       const SETTLE_DELAY_IN_MILLISECONDS = 1000;
       // 2024-01-01T00:00:00Z, one minute apart: fixed values, so nothing about the run leaks into the order.
@@ -280,7 +280,7 @@ beforeAll(async () => {
         timeoutInMilliseconds: SETTLE_TIMEOUT_IN_MILLISECONDS
       });
 
-      const backlinkView: unknown = app.workspace.getLeavesOfType('backlink')[0]?.view;
+      const backlinkView: unknown = await loadViewOfType(app, 'backlink');
       const backlinks = (backlinkView as BacklinkPaneView).backlink;
       backlinks.setSortOrder('byModifiedTimeReverse');
 

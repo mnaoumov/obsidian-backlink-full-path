@@ -1,5 +1,3 @@
-import type { BacklinkView } from '@obsidian-typings/obsidian-public-latest';
-
 import { evalInObsidian } from 'obsidian-integration-testing';
 import { getTemporaryVault } from 'obsidian-integration-testing/vitest-global-setup-plugin';
 import {
@@ -16,7 +14,7 @@ import {
  * core plugin was disabled while this plugin loaded, because then there was no pane to patch until now.
  *
  * Each step is its own `evalInObsidian`, because the settle sleeps would otherwise share one per-eval budget.
- * The `ResultDom` prototype is kept on `window` between steps: while the core plugin is disabled there is no pane
+ * The `ResultDom` prototype is kept under this repo's `window.__backlinkFullPath` between steps: while the core plugin is disabled there is no pane
  * to reach it through.
  */
 
@@ -26,6 +24,13 @@ const LINKER_FOLDER_PATH = 'core-plugin-re-enable-folder';
 const LINKER_PATH = `${LINKER_FOLDER_PATH}/core-plugin-re-enable-linker.md`;
 const SETTLE_IN_MS = 3000;
 const SCENARIO_TIMEOUT_IN_MS = 120_000;
+
+/**
+ * This repo's namespace on `window`, holding the state each step hands to the next.
+ */
+interface BacklinkFullPathNamespace {
+  readonly testFixtures: Record<string, unknown>;
+}
 
 interface ResultDomPrototypeState {
   // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- Each scenario records the current method for comparison after plugin toggles.
@@ -44,6 +49,7 @@ async function runStep(step: Step): Promise<StepResult> {
   return await evalInObsidian({
     async callback({
       app,
+      lib: { loadViewOfType },
       LINKER_FOLDER_PATH: linkerFolderPath,
       LINKER_PATH: linkerPath,
       PLUGIN_ID: pluginId,
@@ -52,22 +58,22 @@ async function runStep(step: Step): Promise<StepResult> {
       TARGET_PATH: targetPath
     }): Promise<StepResult> {
       const stateKey = 'coreBacklinksReEnableResultDomPrototypeState';
+      function getTestFixtures(): Record<string, unknown> {
+        let namespace = Reflect.get(window, '__backlinkFullPath') as BacklinkFullPathNamespace | undefined;
+        if (!namespace) {
+          namespace = { testFixtures: {} };
+          Reflect.set(window, '__backlinkFullPath', namespace);
+        }
+        return namespace.testFixtures;
+      }
+
       function readState(): null | ResultDomPrototypeState {
-        return (Reflect.get(window, stateKey) as ResultDomPrototypeState | undefined) ?? null;
+        return (getTestFixtures()[stateKey] as ResultDomPrototypeState | undefined) ?? null;
       }
 
       const corePlugin = app.internalPlugins.getPluginById('backlink');
       if (!corePlugin) {
         throw new Error('The core Backlinks plugin is missing.');
-      }
-
-      async function getBacklinkView(): Promise<BacklinkView | null> {
-        const backlinkLeaf = app.workspace.getLeavesOfType('backlink')[0];
-        if (!backlinkLeaf) {
-          return null;
-        }
-        await backlinkLeaf.loadIfDeferred();
-        return backlinkLeaf.view as BacklinkView;
       }
 
       function readCurrentAddResult(): unknown {
@@ -105,7 +111,7 @@ async function runStep(step: Step): Promise<StepResult> {
           await app.workspace.getLeaf(false).openFile(targetFile);
           corePlugin.instance.openBacklinksForActiveFile(true);
           await sleep(settleInMs);
-          const backlinkView = await getBacklinkView();
+          const backlinkView = await loadViewOfType(app, 'backlink');
           renderedCaptions = [...(backlinkView?.backlink.backlinkDom.resultDomLookup.values() ?? [])].map((item) => item.el.querySelector('.tree-item-inner')?.textContent ?? '');
           break;
         }
@@ -120,14 +126,14 @@ async function runStep(step: Step): Promise<StepResult> {
           await app.workspace.getLeaf(false).openFile(targetFile);
           corePlugin.instance.openBacklinksForActiveFile(true);
           await sleep(settleInMs);
-          const backlinkView = await getBacklinkView();
+          const backlinkView = await loadViewOfType(app, 'backlink');
           if (!backlinkView) {
             throw new Error('The backlinks pane did not open.');
           }
           const state: ResultDomPrototypeState = {
             prototype: Object.getPrototypeOf(backlinkView.backlink.backlinkDom) as Record<string, unknown>
           };
-          Reflect.set(window, stateKey, state);
+          getTestFixtures()[stateKey] = state;
           break;
         }
         default: {

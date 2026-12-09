@@ -202,7 +202,7 @@ beforeAll(async () => {
   });
 
   setupDiagnostics = await evalInObsidian({
-    async callback({ app, backlinkCount, fontSizeInPixels, lib: { useVaultConfig, waitUntil }, subjectNotePath }) {
+    async callback({ app, backlinkCount, fontSizeInPixels, lib: { loadViewOfType, useVaultConfig, waitUntil }, subjectNotePath }) {
       const SETTLE_DELAY_IN_MILLISECONDS = 1500;
       // A closure runs inside ONE Appium `execute/sync` call, which WebDriver
       // caps around 30s — well below the harness's own timeouts. A longer wait
@@ -252,7 +252,7 @@ beforeAll(async () => {
       // raw markdown, so `[Shared topic](<../../Shared topic.md>)` in yellow
       // highlight becomes the largest thing in the image. The frame is filled
       // instead by staging MORE same-named notes — see the populate map above.
-      const backlinkView: unknown = app.workspace.getLeavesOfType('backlink')[0]?.view;
+      const backlinkView: unknown = await loadViewOfType(app, 'backlink');
       const backlinks = (backlinkView as BacklinkPaneView | null)?.backlink;
       backlinks?.setExtraContext(false);
       backlinks?.setCollapseAll(true);
@@ -274,7 +274,7 @@ beforeAll(async () => {
   // distinct, fixed mtime in path order and sort old-to-new. A closure of its own, so it gets its own share
   // of the transport's ~30s per-closure cap rather than eating into the setup closure's.
   await evalInObsidian({
-    async callback({ app, backlinkCount, lib: { waitUntil }, subjectNotePath, subjectRootPath }) {
+    async callback({ app, backlinkCount, lib: { loadViewOfType, waitUntil }, subjectNotePath, subjectRootPath }) {
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 11_000;
       const SETTLE_DELAY_IN_MILLISECONDS = 1500;
       // 2024-01-01T00:00:00Z, one minute apart: fixed values, so nothing about the run leaks into the order.
@@ -297,7 +297,7 @@ beforeAll(async () => {
         timeoutInMilliseconds: SETTLE_TIMEOUT_IN_MILLISECONDS
       });
 
-      const backlinkView: unknown = app.workspace.getLeavesOfType('backlink')[0]?.view;
+      const backlinkView: unknown = await loadViewOfType(app, 'backlink');
       const backlinks = (backlinkView as BacklinkPaneView | null)?.backlink;
       backlinks?.setSortOrder('byModifiedTimeReverse');
 

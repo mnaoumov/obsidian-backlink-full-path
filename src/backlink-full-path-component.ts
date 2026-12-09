@@ -4,6 +4,7 @@ import type { App } from 'obsidian';
 
 import { CorePluginToggleComponent } from '@mnaoumov/obsidian-lib/components/core-plugin-toggle-component';
 import { LayoutReadyComponent } from '@mnaoumov/obsidian-lib/components/layout-ready-component';
+import { loadViewOfType } from '@mnaoumov/obsidian-lib/view-of-type';
 import { invokeAsyncSafely } from '@mnaoumov/typescript-lib/async';
 import {
   InternalPluginName,
@@ -98,13 +99,7 @@ export class BacklinkFullPathComponent extends LayoutReadyComponent {
   }
 
   private async getBacklinkView(): Promise<BacklinkView | null> {
-    const backlinksLeaf = this.app.workspace.getLeavesOfType(ViewType.Backlink)[0];
-    if (!backlinksLeaf) {
-      return null;
-    }
-
-    await backlinksLeaf.loadIfDeferred();
-    return backlinksLeaf.view as BacklinkView;
+    return await loadViewOfType(this.app, ViewType.Backlink);
   }
 
   private async patchBacklinksPane(): Promise<boolean> {
