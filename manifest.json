@@ -1,7 +1,7 @@
 {
   "author": "mnaoumov",
   "authorUrl": "https://github.com/mnaoumov/",
-  "description": "Shows the backlink's full path in the backlinks panel.",
+  "description": "Shows each backlink in the Backlinks pane by its full folder path, so notes that share a name, such as three notes called Meeting, can be told apart.",
   "fundingUrl": "https://www.buymeacoffee.com/mnaoumov",
   "id": "backlink-full-path",
   "isDesktopOnly": false,

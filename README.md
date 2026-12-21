@@ -2,7 +2,7 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-backlink-full-path)](https://github.com/mnaoumov/obsidian-backlink-full-path/releases) [![Obsidian downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json&query=%24%5B%27backlink-full-path%27%5D.downloads&label=Obsidian%20downloads)](https://community.obsidian.md/plugins/backlink-full-path) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-backlink-full-path?label=Obsidian)](https://github.com/mnaoumov/obsidian-backlink-full-path/blob/main/manifest.json) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-backlink-full-path)
 
-Shows each backlink in Obsidian's Backlinks pane by its full folder path, so notes that share a name, such as three notes called `Meeting`, can be told apart.
+Shows each backlink in the Backlinks pane by its full folder path, so notes that share a name, such as three notes called `Meeting`, can be told apart.
 
 <!-- markdownlint-disable MD033 -->
 
