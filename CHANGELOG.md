@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## 1.12.0
+
+This release has 1 new feature, 1 fix and 2 documentation changes. 8 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **settings:** link the update notice straight to the repository changelog
+
+### Fixed
+
+- **manifest:** give manifest.json the README's one-line description
+
+### Documentation
+
+- rewrite the README to the four-audience skeleton
+- build the documentation site and record the hero film
+
 ## 1.11.0
 
 This release has 1 new feature, 1 fix and 7 documentation changes. 5 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
