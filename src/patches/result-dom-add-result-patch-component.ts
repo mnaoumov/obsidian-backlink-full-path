@@ -30,6 +30,9 @@ import {
  * children of its own `.backlink-pane`, in the pane and in the document alike, and nothing else uses that class.
  */
 const BACKLINK_PANE_CLASS = 'backlink-pane';
+const LEFTWARDS_ARROW = '\u{2190}';
+// Joins the parent path parts when their order is reversed.
+const REVERSED_PATH_SEPARATOR = ` ${LEFTWARDS_ARROW} `;
 
 interface ResultDomAddResultPatchComponentConstructorParams {
   readonly app: App;
@@ -198,7 +201,7 @@ export class ResultDomAddResultPatchComponent extends MonkeyAroundComponent {
       parentPathParts.reverse();
     }
 
-    const pathSeparator = settings.shouldReversePathParts ? ' \u{2190} ' : '/';
+    const pathSeparator = settings.shouldReversePathParts ? REVERSED_PATH_SEPARATOR : '/';
     const parentString = parentPathParts.join(pathSeparator);
 
     const container = createDiv({
