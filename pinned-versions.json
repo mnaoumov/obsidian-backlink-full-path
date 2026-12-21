@@ -64,6 +64,13 @@
       "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/@mnaoumov/obsidian-dev-toolkit/package.json','utf8')).peerDependencies['@mnaoumov/obsidian-lib'])\"",
       "expect": "^6.0.0 || ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0 || ^13.0.0",
       "manualCheck": "Remove the override when obsidian-dev-toolkit peer-accepts ^14.0.0."
+    },
+    "sass-embedded": {
+      "section": "devDependencies",
+      "why": "Held at ~1.109.0 rather than a caret, so update-npm-deps.ps1 does not float it to 2: vite 8 (reached through astro, vitest and @mnaoumov/obsidian-dev-toolkit) declares the optional peer sass-embedded ^1.70.0, and npm refuses the tree with 2.x in it (2026-12-17).",
+      "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/vite/package.json','utf8')).peerDependencies['sass-embedded'])\"",
+      "expect": "^1.70.0",
+      "manualCheck": "When vite's peer range admits sass-embedded 2, put the range back to a caret, let the sweep float it, and delete this entry."
     }
   }
 }
