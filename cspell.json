@@ -12,6 +12,7 @@
     "backlink",
     "backlinks",
     "dblclick",
+    "domutils",
     "dprint",
     "edgedriver",
     "esbuild",
@@ -38,6 +39,9 @@
     "unsanitized",
     "unvalidated",
     "wdio"
+  ],
+  "ignoreRegExpList": [
+    "/GHSA(-[0-9a-z]{4}){3}/g"
   ],
   "ignoreWords": [],
   "import": [],
