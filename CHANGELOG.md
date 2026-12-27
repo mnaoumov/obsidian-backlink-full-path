@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## 1.13.0
+
+This release has 1 new feature, 2 fixes and 1 documentation change. 3 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **commands:** add `Request a feature` and `Start a discussion`
+
+### Fixed
+
+- **settings:** never save the defaults over settings that could not be read
+- **notices:** keep plugin notices until read, close update notice on any button
+
+### Documentation
+
+- **changelog:** link issue references
+
 ## 1.12.0
 
 This release has 1 new feature, 1 fix and 2 documentation changes. 8 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
