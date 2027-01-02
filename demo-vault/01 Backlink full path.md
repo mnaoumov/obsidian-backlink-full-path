@@ -18,7 +18,7 @@ With the plugin, each backlink carries its full path:
 
 ## Try it
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Open "Shared topic" and show its Backlinks pane
 ---
@@ -29,14 +29,14 @@ Manual equivalent: open [Shared topic](<./Materials/01 Backlink full path/Shared
 
 Each backlink carries its full path. To see what the pane looks like without the plugin - the first screenshot above, but live - turn it off and back on:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn the plugin off
 ---
 await require('/demoSetup.ts').disablePlugin(app);
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn the plugin back on
 ---

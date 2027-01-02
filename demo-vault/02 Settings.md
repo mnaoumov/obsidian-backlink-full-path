@@ -41,14 +41,14 @@ Change any of these and watch the Backlinks pane of [Shared topic](<./Materials/
 
 Put the pane on screen first, then press the buttons and watch it re-render. Every one of them applies live:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Open "Shared topic" and show its Backlinks pane
 ---
 await require('/demoSetup.ts').showBacklinks(app);
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Show only the immediate parent folder (pathDepth 1)
 ---
@@ -57,7 +57,7 @@ await require('/demoSetup.ts').changeSettings(app, { pathDepth: 1 });
 
 Manual equivalent: set **Path depth** to `1`.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Treat `Materials/01 Backlink full path` as a root
 ---
@@ -66,7 +66,7 @@ await require('/demoSetup.ts').changeSettings(app, { pathDepth: 0, rootPaths: ['
 
 Manual equivalent: add that folder to **Root paths** (and set **Path depth** back to `0`).
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Add folders only where names collide (shortest unique path)
 ---
@@ -77,7 +77,7 @@ The three `Meeting` notes become `Notes/Meeting.md`, `Alpha/Meeting.md` and `Bet
 
 Manual equivalent: turn on **Shortest unique path**, turn off **Show ellipsis for skipped path parts**, and set **Path depth** to `0`.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Path on its own line, no extension
 ---
@@ -86,7 +86,7 @@ await require('/demoSetup.ts').changeSettings(app, { shouldDisplayParentPathOnSe
 
 Manual equivalent: turn on **Should display parent path on separate line** and turn off **Should include extension**.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Read the path from the file outwards
 ---
@@ -95,7 +95,7 @@ await require('/demoSetup.ts').changeSettings(app, { shouldReversePathParts: tru
 
 Manual equivalent: turn on **Should reverse path parts**.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Highlight the file name in bold only, at its normal size
 ---
@@ -104,7 +104,7 @@ await require('/demoSetup.ts').changeSettings(app, { shouldEnlargeHighlightedFil
 
 Manual equivalent: turn off **Enlarge highlighted file name**.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Restore every default
 ---
